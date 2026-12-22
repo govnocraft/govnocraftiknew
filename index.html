@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>govnocraftik</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%2355a630'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Press Start 2P', monospace;
+    color: #fff;
+    background-color: #5b3c22;
+    background-image: repeating-conic-gradient(#5b3c22 0% 25%, #4d321c 0% 50%);
+    background-size: 64px 64px;
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.65) 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .particle {
+    position: fixed;
+    width: 8px; height: 8px;
+    background: #7fd44a;
+    opacity: 0;
+    animation: float 8s linear infinite;
+    z-index: 0;
+  }
+  @keyframes float {
+    0%   { transform: translateY(0) scale(1); opacity: 0; }
+    10%  { opacity: 0.7; }
+    90%  { opacity: 0.7; }
+    100% { transform: translateY(-110vh) scale(0.6); opacity: 0; }
+  }
+
+  /* ===== Главный экран ===== */
+  .hero {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translateY(-40px);
+    padding: 0 16px;
+  }
+  .title {
+    font-size: clamp(28px, 6vw, 56px);
+    text-shadow: 4px 4px 0 #3f3f3f;
+    letter-spacing: 2px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 40px;
+  }
+  .title span {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(-60px) scale(0.5);
+    animation: dropIn 0.9s cubic-bezier(.3,1.35,.5,1) forwards;
+  }
+  @keyframes dropIn { 0% { opacity: 1; transform: translateY(-110vh) rotate(-25deg); } 100% { opacity: 1; transform: translateY(0) rotate(0); } }
+
+  .ip-box {
+    opacity: 0;
+    transform: scale(0.8);
+    animation: fallIn 1s cubic-bezier(.3,1.35,.5,1) 1.4s forwards;
+    display: flex; flex-direction: column; align-items: center; gap: 18px;
+  }
+  @keyframes fadeScale { to { opacity: 1; transform: scale(1); } }
+
+  .ip {
+    background: rgba(0,0,0,0.55);
+    border: 4px solid #1e1e1e;
+    box-shadow: inset 0 0 0 2px #555;
+    padding: 14px 22px;
+    font-size: clamp(10px, 2vw, 16px);
+    color: #ffffaa;
+    user-select: all;
+    text-align: center;
+  }
+  .btn {
+    font-family: inherit;
+    font-size: 12px;
+    color: #fff;
+    background: #5e9e33;
+    border: 4px solid #1e1e1e;
+    border-bottom-color: #2e4d19;
+    border-right-color: #2e4d19;
+    padding: 14px 22px;
+    cursor: pointer;
+    box-shadow: inset 0 -4px 0 #3d6b20;
+    transition: transform 0.1s, background 0.1s;
+  }
+  .btn:hover { background: #6fb83f; }
+  .btn:active { transform: translateY(3px); }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    text-align: center;
+    color: #e6e6e6;
+    text-shadow: 2px 2px 0 #3f3f3f;
+    opacity: 0;
+    animation: fadeIn 1s ease-out 4.4s forwards, bounce 1.4s ease-in-out 5.4s infinite;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .scroll-hint div { font-size: 22px; margin-top: 8px; }
+  @keyframes fadeIn { to { opacity: 1; } }
+  @keyframes bounce {
+    0%,100% { transform: translate(-50%, 0); }
+    50%     { transform: translate(-50%, 10px); }
+  }
+
+  /* ===== Секции ===== */
+  section.block {
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 90px 20px;
+  }
+  h2 {
+    font-size: clamp(16px, 3.5vw, 28px);
+    text-align: center;
+    text-shadow: 3px 3px 0 #3f3f3f;
+    margin-bottom: 36px;
+    color: #ffffaa;
+  }
+  .panel {
+    background: rgba(0,0,0,0.6);
+    border: 4px solid #1e1e1e;
+    box-shadow: inset 0 0 0 2px #555;
+    padding: 30px 26px;
+    font-size: clamp(10px, 1.8vw, 14px);
+    line-height: 2.2;
+    text-align: center;
+  }
+  .panel b { color: #7fd44a; }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
+  }
+  .card {
+    background: rgba(0,0,0,0.6);
+    border: 4px solid #1e1e1e;
+    box-shadow: inset 0 0 0 2px #555;
+    padding: 34px 20px;
+    text-align: center;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .card:hover { transform: translateY(-6px); box-shadow: inset 0 0 0 2px #7fd44a; }
+  .card .medal { font-size: 34px; margin-bottom: 18px; }
+  .card h3 { font-size: 14px; line-height: 1.6; text-shadow: 2px 2px 0 #3f3f3f; }
+
+  /* Появление при прокрутке */
+  .reveal { opacity: 0; transform: translateY(-160px) rotate(-4deg); transition: opacity 0.4s ease, transform 0.9s cubic-bezier(.3,1.45,.5,1); }
+  .reveal.show { opacity: 1; transform: none; }
+
+  footer {
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 30px 10px 40px;
+    font-size: 9px;
+    color: #cfcfcf;
+    text-shadow: 2px 2px 0 #3f3f3f;
+  }
+
+  /* ===== Кнопка музыки ===== */
+  #musicBtn {
+    position: fixed;
+    top: 14px; right: 14px;
+    z-index: 10;
+    font-size: 10px;
+    padding: 12px 14px;
+  }
+  #musicHint {
+    position: fixed;
+    top: 66px; right: 14px;
+    z-index: 10;
+    font-size: 8px;
+    background: rgba(0,0,0,0.7);
+    border: 3px solid #1e1e1e;
+    padding: 8px 10px;
+    color: #ffffaa;
+    animation: fadeIn 0.6s ease-out 1s forwards;
+    opacity: 0;
+  }
+
+  /* ===== Пасхалка: чёрная тема ===== */
+  body, .title, .ip, .btn, .panel, .card, h2, footer, .scroll-hint { transition: background-color 1.2s, color 1.2s, border-color 1.2s, text-shadow 1.2s, box-shadow 1.2s; }
+  body.dark {
+    background-color: #000;
+    background-image: repeating-conic-gradient(#050505 0% 25%, #0b0b0b 0% 50%);
+    color: #bdbdbd;
+  }
+  body.dark::after { background: radial-gradient(ellipse at center, transparent 20%, #000 100%); }
+  body.dark .particle { background: #5a0000 !important; }
+  body.dark .title { color: #d9d9d9; text-shadow: 4px 4px 0 #000; }
+  body.dark h2 { color: #8a8a8a; text-shadow: 3px 3px 0 #000; }
+  body.dark .ip { color: #9a9a9a; background: #000; border-color: #222; box-shadow: inset 0 0 0 2px #1a1a1a; }
+  body.dark .btn { background: #111; color: #9a9a9a; border-color: #000; box-shadow: inset 0 -4px 0 #000; }
+  body.dark .btn:hover { background: #1b1b1b; }
+  body.dark .panel, body.dark .card { background: #000; border-color: #1a1a1a; box-shadow: inset 0 0 0 2px #111; }
+  body.dark .panel b { color: #8b0000; }
+  body.dark .card:hover { box-shadow: inset 0 0 0 2px #8b0000; }
+  body.dark #musicHint { background: #000; color: #777; border-color: #111; }
+  body.dark footer { color: #8a8a8a; }
+  body.dark #sisiBtn { color: #d00000; border-color: #300; }
+  #sisiBtn { margin-top: 18px; font-size: 10px; }
+
+  /* ===== Зимний вайб ===== */
+  body:not(.dark)::before {
+    content: "";
+    position: fixed; inset: 0;
+    background: linear-gradient(to bottom, rgba(120,170,255,0.18), rgba(200,230,255,0.05));
+    pointer-events: none; z-index: 0;
+  }
+  #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+
+  /* Снежные шапки на кнопках, блоках и карточках */
+  .btn, .ip, .card, .panel { position: relative; }
+  .btn::before, .ip::before, .card::before, .panel::before {
+    content: "";
+    position: absolute;
+    left: -4px; right: -4px; top: -12px;
+    height: 12px;
+    background: #fff;
+    clip-path: polygon(0 100%, 0 55%, 6% 40%, 12% 60%, 20% 25%, 30% 55%, 38% 35%, 48% 60%, 58% 20%, 68% 55%, 76% 38%, 86% 60%, 94% 35%, 100% 55%, 100% 100%);
+    transform-origin: bottom;
+    transform: scaleY(0);
+    animation: snowCap 2.5s ease-out 4s forwards;
+    pointer-events: none;
+  }
+  .btn::before { top: -10px; height: 10px; }
+  @keyframes snowCap { to { transform: scaleY(1); } }
+  #musicBtn::before { display: none; }
+  body.dark .btn::before, body.dark .ip::before, body.dark .card::before, body.dark .panel::before { background: #8a8a8a; }
+
+  .rank-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    background: rgba(0,0,0,0.45);
+    border: 3px solid #0d141f;
+    padding: 14px 16px; margin-bottom: 10px;
+    font-size: clamp(9px, 1.8vw, 12px); line-height: 1.8;
+  }
+  .rank-row .place { font-size: 18px; }
+  .rank-row .name { flex: 1; color: #fff; }
+  .rank-row .val { color: #ffffaa; text-align: right; }
+  .rank-row.first { border-color: #c9a227; }
+  /* ===== Падение и лидерборды ===== */
+  @keyframes fallIn { 0% { opacity: 1; transform: translateY(-110vh) rotate(8deg); } 100% { opacity: 1; transform: none; } }
+
+  /* ===== Лидерборды на главном экране ===== */
+  .hero { padding: 50px 0 120px; }
+  .boards {
+    margin-top: 44px;
+    width: min(880px, 94vw);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+  }
+  .board {
+    background: rgba(0,0,0,0.6);
+    border: 4px solid #1e1e1e;
+    box-shadow: inset 0 0 0 2px #555;
+    padding: 18px 14px 8px;
+    opacity: 0;
+    animation: fallIn 1s cubic-bezier(.3,1.35,.5,1) forwards;
+  }
+  .board:nth-child(1) { animation-delay: 2.3s; }
+  .board:nth-child(2) { animation-delay: 2.8s; }
+  .board h3 { font-size: clamp(9px, 1.8vw, 12px); color: #ffffaa; text-align: center; margin-bottom: 14px; line-height: 1.8; }
+  .board .rank-row { padding: 10px 12px; font-size: clamp(8px, 1.5vw, 10px); }
+  .board .rank-row .place { font-size: 15px; }
+  body.dark .board { background: #000; border-color: #1a1a1a; box-shadow: inset 0 0 0 2px #111; }
+  body.dark .board h3 { color: #8a8a8a; }
+  @media (max-width: 700px) { .boards { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<button class="btn" id="musicBtn">♪ Музыка: выкл</button>
+<div id="musicHint">Нажми куда угодно, чтобы включить музыку</div>
+
+<div class="hero">
+  <div class="content">
+    <h1 class="title" id="title">govnocraftik</h1>
+    <div class="ip-box">
+      <div class="ip">govnocraftik.duckdns.org</div>
+      <button class="btn" id="copyBtn">Скопировать IP</button>
+    </div>
+
+    <div class="boards">
+      <div class="board">
+        <h3>🏆 Лучшие игроки года</h3>
+        <div class="rank-row first"><span class="place">🥇</span><span class="name">KoNiTaRo</span><span class="val">4 часа</span></div>
+        <div class="rank-row"><span class="place">🥈</span><span class="name">Danil</span><span class="val">2 часа</span></div>
+        <div class="rank-row"><span class="place">🥉</span><span class="name">xdrimgg65</span><span class="val">1 час</span></div>
+      </div>
+      <div class="board">
+        <h3>👑 Королевства года</h3>
+        <div class="rank-row first"><span class="place">🥇</span><span class="name">Z0mbi clan</span><span class="val">1 место</span></div>
+        <div class="rank-row"><span class="place">🥈</span><span class="name">Курина ленд</span><span class="val">2 место</span></div>
+      </div>
+    </div>
+  </div>
+  <a class="scroll-hint" href="#about">Листай вниз<div>▼</div></a>
+</div>
+
+<section class="block reveal" id="about">
+  <h2>О сервере</h2>
+  <div class="panel">
+    Здесь ты можешь <b>создать своё собственное королевство</b>
+    или <b>вступить в уже существующее</b>.<br>
+    Строй, объединяйся с друзьями и стань частью истории govnocraftik!
+  </div>
+</section>
+
+<section class="block reveal" id="kingdoms">
+  <h2>Лучшие королевства</h2>
+  <div class="cards">
+    <div class="card">
+      <div class="medal">👑</div>
+      <h3>Курина ленд</h3>
+    </div>
+    <div class="card">
+      <div class="medal">⚔️</div>
+      <h3>Z0nbi clan</h3>
+    </div>
+  </div>
+</section>
+
+<canvas id="snow"></canvas>
+
+<footer id="footer">
+  <div id="footerText">govnocraftik · minecraft server</div>
+  <button class="btn" id="sisiBtn">sisimasisi</button>
+</footer>
+
+<script>
+  // ---------- Анимация заголовка ----------
+  const title = document.getElementById('title');
+  function buildTitle(text) {
+    title.textContent = '';
+    [...text].forEach((ch, i) => {
+      const s = document.createElement('span');
+      s.textContent = ch;
+      s.style.animationDelay = (0.3 + i * 0.09) + 's';
+      title.appendChild(s);
+    });
+  }
+  buildTitle('govnocraftik');
+
+  // ---------- Пиксели ----------
+  for (let i = 0; i < 25; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.top = (60 + Math.random() * 40) + 'vh';
+    p.style.animationDelay = (Math.random() * 8) + 's';
+    p.style.animationDuration = (6 + Math.random() * 6) + 's';
+    p.style.background = Math.random() > 0.5 ? '#7fd44a' : '#4a9a2a';
+    document.body.appendChild(p);
+  }
+
+  // ---------- Появление секций при прокрутке ----------
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('show'); });
+  }, { threshold: 0.2 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // ---------- Копирование IP ----------
+  const copyBtn = document.getElementById('copyBtn');
+  copyBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText('govnocraftik.duckdns.org');
+      copyBtn.textContent = 'Скопировано!';
+    } catch (e) {
+      copyBtn.textContent = 'Ошибка копирования';
+    }
+    setTimeout(() => copyBtn.textContent = 'Скопировать IP', 2000);
+  });
+
+  // ---------- Музыка (генерируется прямо в браузере) ----------
+  // Чтобы поставить свой трек: положи music.mp3 рядом с index.html
+  // и замени USE_FILE на true.
+  const USE_FILE = false;
+  const FILE_URL = 'music.mp3';
+
+  const musicBtn = document.getElementById('musicBtn');
+  const hint = document.getElementById('musicHint');
+  let playing = false, started = false;
+  let ctx, master, timer, step = 0, nextTime = 0, audioEl;
+
+  const melody = [0,2,4,2, 5,4,2,0, 1,3,5,3, 4,2,1,-1, 0,2,4,5, 7,5,4,2, 3,1,0,1, 2,0,-1,0];
+  const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25]; // пентатоника
+  const bass  = [130.81, 130.81, 98.00, 98.00, 110.00, 110.00, 87.31, 87.31];
+
+  function tone(freq, t, dur, type, vol) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function scheduler() {
+    const beat = 0.32;
+    while (nextTime < ctx.currentTime + 0.3) {
+      const idx = melody[step % melody.length];
+      if (idx >= 0) tone(scale[idx % scale.length], nextTime, beat * 1.6, 'square', 0.05);
+      if (step % 4 === 0) tone(bass[(step / 4 | 0) % bass.length], nextTime, beat * 3.5, 'triangle', 0.12);
+      step++; nextTime += beat;
+    }
+  }
+  function startMusic() {
+    if (USE_FILE) {
+      if (!audioEl) { audioEl = new Audio(FILE_URL); audioEl.loop = true; audioEl.volume = 0.5; }
+      audioEl.play();
+    } else {
+      if (!ctx) {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        master = ctx.createGain(); master.gain.value = 0.8; master.connect(ctx.destination);
+      }
+      ctx.resume();
+      nextTime = ctx.currentTime + 0.1;
+      timer = setInterval(scheduler, 100);
+    }
+    playing = true; started = true;
+    musicBtn.textContent = '♪ Музыка: вкл';
+    hint.style.display = 'none';
+  }
+  function stopMusic() {
+    if (USE_FILE) audioEl.pause(); else clearInterval(timer);
+    playing = false;
+    musicBtn.textContent = '♪ Музыка: выкл';
+  }
+  musicBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    playing ? stopMusic() : startMusic();
+  });
+  // Браузеры запрещают автозвук, поэтому запускаем после первого клика/касания
+  // Браузеры запрещают автозвук, поэтому музыка включается после первого клика/касания
+  function firstInteract() {
+    if (!started) startMusic();
+    document.removeEventListener('pointerdown', firstInteract);
+  }
+  document.addEventListener('pointerdown', firstInteract);
+
+  // ---------- Пасхалка: SISIMASISI ----------
+  const sisiBtn = document.getElementById('sisiBtn');
+  const sfx = new Audio('promo7.ogg');
+  const eggMusic = new Audio('zombie.mp3');
+  eggMusic.loop = true;
+  sfx.addEventListener('ended', () => { if (eggOn) eggMusic.play().catch(()=>{}); });
+  let eggOn = false, resumeAfter = false;
+
+  function eggStart() {
+    eggOn = true;
+    document.body.classList.add('dark');
+    document.title = 'SISIMASISI';
+    buildTitle('SISIMASISI');
+    resumeAfter = playing;
+    if (playing) stopMusic();
+    eggMusic.pause(); eggMusic.currentTime = 0;
+    sfx.currentTime = 0;
+    sfx.play().catch(() => { eggMusic.play().catch(()=>{}); });
+  }
+  function eggStop() {
+    eggOn = false;
+    document.body.classList.remove('dark');
+    document.title = 'govnocraftik';
+    buildTitle('govnocraftik');
+    sfx.pause(); eggMusic.pause();
+    if (resumeAfter) startMusic();
+  }
+  sisiBtn.addEventListener('click', () => { eggOn ? eggStop() : eggStart(); });
+  // ---------- Снег ----------
+  const cv = document.getElementById('snow');
+  const cx = cv.getContext('2d');
+  let W, H, flakes = [];
+  function resizeSnow() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
+  resizeSnow(); addEventListener('resize', resizeSnow);
+  const COUNT = innerWidth < 600 ? 70 : 140;
+  for (let i = 0; i < COUNT; i++) {
+    flakes.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+      r: 2 + Math.floor(Math.random() * 4), v: 0.6 + Math.random() * 1.6,
+      a: Math.random() * Math.PI * 2, sw: 0.4 + Math.random() * 0.8 });
+  }
+  function snowLoop() {
+    cx.clearRect(0, 0, W, H);
+    cx.fillStyle = '#fff';
+    for (const f of flakes) {
+      f.y += f.v; f.a += 0.02;
+      f.x += Math.sin(f.a) * f.sw;
+      if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; }
+      cx.globalAlpha = 0.5 + f.r / 10;
+      cx.fillRect(Math.round(f.x), Math.round(f.y), f.r, f.r);
+    }
+    requestAnimationFrame(snowLoop);
+  }
+  snowLoop();
+
+</script>
+</body>
+</html>
