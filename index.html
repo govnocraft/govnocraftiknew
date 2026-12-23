@@ -295,22 +295,215 @@
   body.dark .board { background: #000; border-color: #1a1a1a; box-shadow: inset 0 0 0 2px #111; }
   body.dark .board h3 { color: #8a8a8a; }
   @media (max-width: 700px) { .boards { grid-template-columns: 1fr; } }
+
+  /* ===== Верхняя панель ===== */
+  #topbar {
+    position: fixed; top: 14px; left: 14px; z-index: 10;
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-start;
+    opacity: 0;
+    animation: fallIn 0.9s cubic-bezier(.3,1.35,.5,1) 1s forwards;
+  }
+  #topbar .btn { font-size: 10px; padding: 12px 14px; }
+  #eventBtn { background: #c62828; box-shadow: inset 0 -4px 0 #8e1b1b; border-bottom-color: #5c1111; border-right-color: #5c1111; }
+  #eventBtn:hover { background: #e03a3a; }
+  .menu-wrap { position: relative; }
+  #menuList {
+    position: absolute; top: calc(100% + 8px); left: 0;
+    min-width: 220px;
+    background: rgba(0,0,0,0.88);
+    border: 4px solid #1e1e1e;
+    box-shadow: inset 0 0 0 2px #555;
+    display: none; flex-direction: column;
+  }
+  #menuList.open { display: flex; }
+  #menuList a {
+    color: #fff; text-decoration: none;
+    font-size: 10px; line-height: 1.6;
+    padding: 14px 16px;
+    border-bottom: 2px solid #222;
+  }
+  #menuList a:last-child { border-bottom: none; }
+  #menuList a:hover { background: #5e9e33; }
+  body.dark #menuList { background: #000; border-color: #1a1a1a; box-shadow: inset 0 0 0 2px #111; }
+  body.dark #eventBtn { background: #300; box-shadow: inset 0 -4px 0 #000; color: #c00; }
+  @media (max-width: 700px) {
+    #musicBtn { top: auto; bottom: 14px; }
+    #musicHint { top: auto; bottom: 66px; }
+    #topbar .btn { font-size: 8px; padding: 10px 10px; }
+  }
+
+  /* ===== Окно ивента ===== */
+  .modal {
+    position: fixed; inset: 0; z-index: 20;
+    background: rgba(0,0,0,0.78);
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.35s;
+  }
+  .modal.open { opacity: 1; pointer-events: auto; }
+  .modal-box {
+    position: relative;
+    width: min(620px, 100%);
+    max-height: 88vh; overflow-y: auto;
+    background: #1f2a3a;
+    border: 4px solid #0d141f;
+    box-shadow: inset 0 0 0 2px #4a6a94;
+    padding: 34px 20px 30px;
+    text-align: center;
+    transform: scale(0.85) translateY(30px);
+    transition: transform 0.35s cubic-bezier(.2,1.3,.4,1);
+  }
+  .modal.open .modal-box { transform: none; }
+  .modal-box h2 { margin-bottom: 22px; color: #ffffaa; }
+  .modal-box p { font-size: clamp(9px, 1.8vw, 12px); line-height: 2.1; color: #dbe9ff; margin-top: 22px; }
+  .close-x { position: absolute; top: 10px; right: 10px; padding: 8px 12px !important; font-size: 12px !important; }
+  .close-x::before { display: none; }
+  .countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .cd-cell { background: rgba(0,0,0,0.5); border: 3px solid #0d141f; padding: 14px 4px; }
+  .cd-cell b { display: block; font-size: clamp(16px, 4.5vw, 28px); color: #fff; margin-bottom: 10px; text-shadow: 3px 3px 0 #000; }
+  .cd-cell span { font-size: clamp(7px, 1.5vw, 9px); color: #9fd0ff; }
+  body.dark .modal-box { background: #000; border-color: #1a1a1a; box-shadow: inset 0 0 0 2px #111; }
+  body.dark .modal-box p, body.dark .cd-cell span { color: #777; }
+  .version {
+    font-size: clamp(9px, 1.8vw, 12px);
+    color: #cfe8ff;
+    text-shadow: 2px 2px 0 #3f3f3f;
+    margin-top: -6px;
+  }
+  body.dark .version { color: #777; text-shadow: 2px 2px 0 #000; }
+
+  /* ===== Гайд для новичка ===== */
+  #guideBtn { background: #8e44ad; box-shadow: inset 0 -4px 0 #5e2d73; border-bottom-color: #3f1d4d; border-right-color: #3f1d4d; }
+  #guideBtn:hover { background: #a55bc4; }
+  body.guide-mode { overflow: hidden; }
+  body.guide-mode #topbar { pointer-events: none; }
+  #guide.leaving { background: rgba(8,14,28,0); pointer-events: none; }
+
+  #guide {
+    position: fixed; inset: 0; z-index: 4;
+    overflow-y: auto;
+    padding: 90px 16px 70px;
+    background: rgba(8,14,28,0);
+    pointer-events: none;
+    transition: background 0.7s;
+  }
+  #guide.open { pointer-events: auto; background: rgba(8,14,28,0.82); }
+  .guide-inner { max-width: 920px; margin: 0 auto; text-align: center; }
+
+  .guide-title, .guide-sub, #guideBack { opacity: 0; }
+  .guide-title {
+    font-size: clamp(18px, 4.2vw, 36px);
+    color: #ffffaa;
+    text-shadow: 4px 4px 0 #3f3f3f;
+    margin-bottom: 18px; line-height: 1.5;
+  }
+  .guide-sub { font-size: clamp(9px, 1.8vw, 12px); color: #cfe8ff; line-height: 2; text-shadow: 2px 2px 0 #000; }
+  #guideBack { position: fixed; top: 14px; left: 14px; z-index: 11; pointer-events: none; font-size: 10px; padding: 12px 14px; }
+  #guide.open .guide-title { animation: fallIn 0.9s cubic-bezier(.3,1.35,.5,1) 0.1s forwards; }
+  #guide.open .guide-sub   { animation: fallIn 0.9s cubic-bezier(.3,1.35,.5,1) 0.3s forwards; }
+  #guide.open #guideBack   { animation: fallIn 0.9s cubic-bezier(.3,1.35,.5,1) 0.2s forwards; pointer-events: auto; }
+
+  .cmd-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    margin-top: 36px;
+  }
+  .cmd {
+    position: relative;
+    font-family: inherit; color: #fff; text-align: left; cursor: pointer;
+    background: rgba(0,0,0,0.7);
+    border: 4px solid #1e1e1e;
+    box-shadow: inset 0 0 0 2px #4a6a94;
+    padding: 22px 18px 18px;
+    display: flex; flex-direction: column; gap: 14px;
+    opacity: 0;
+    transition: border-color 0.2s, box-shadow 0.2s, translate 0.15s, background 0.2s;
+  }
+  #guide.open .cmd {
+    animation: fallIn 0.9s cubic-bezier(.3,1.35,.5,1) forwards;
+    animation-delay: calc(0.55s + var(--i) * 0.13s);
+  }
+  .cmd:hover { translate: 0 -6px; border-color: #7fd44a; box-shadow: inset 0 0 0 2px #7fd44a, 0 10px 0 rgba(0,0,0,0.35); background: rgba(14,26,14,0.8); }
+  .cmd:active { translate: 0 2px; }
+  .cmd-name { font-size: clamp(15px, 3vw, 20px); color: #7fd44a; text-shadow: 3px 3px 0 #000; }
+  .cmd-desc { font-size: 10px; line-height: 1.9; color: #e8f1ff; }
+  .cmd-hint { font-size: 8px; color: #9fd0ff; display: flex; align-items: center; gap: 8px; }
+  .cmd-hint::before { content: "❐"; font-size: 12px; }
+  .cmd.copied { border-color: #7fd44a; animation: copyPop 0.45s ease-out; }
+  .cmd.copied .cmd-hint { color: #7fd44a; }
+  .cmd.copied .cmd-hint::before { content: "✔"; }
+  @keyframes copyPop { 0% { scale: 1; } 40% { scale: 1.07; } 100% { scale: 1; } }
+
+  /* снежные шапки на карточках команд */
+  .cmd::before {
+    content: ""; position: absolute; left: -4px; right: -4px; top: -12px; height: 12px; background: #fff;
+    clip-path: polygon(0 100%, 0 55%, 6% 40%, 12% 60%, 20% 25%, 30% 55%, 38% 35%, 48% 60%, 58% 20%, 68% 55%, 76% 38%, 86% 60%, 94% 35%, 100% 55%, 100% 100%);
+    transform-origin: bottom; transform: scaleY(0); pointer-events: none;
+  }
+  #guide.open .cmd::before { animation: snowCap 1.6s ease-out forwards; animation-delay: calc(1.5s + var(--i) * 0.13s); }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 28px; z-index: 30;
+    transform: translate(-50%, 140px);
+    background: #000; color: #7fd44a;
+    border: 4px solid #1e1e1e; box-shadow: inset 0 0 0 2px #3d6b20;
+    padding: 14px 20px; font-size: 10px; line-height: 1.8; text-align: center;
+    transition: transform 0.35s cubic-bezier(.3,1.5,.5,1);
+    pointer-events: none;
+  }
+  #toast.show { transform: translate(-50%, 0); }
+
+  body.dark .cmd { background: #000; border-color: #1a1a1a; box-shadow: inset 0 0 0 2px #111; }
+  body.dark .cmd-name { color: #c00; }
+  body.dark .cmd-desc { color: #888; }
+  body.dark .cmd-hint { color: #666; }
+  body.dark #guide.open { background: rgba(0,0,0,0.9); }
+  body.dark #guideBtn { background: #111; box-shadow: inset 0 -4px 0 #000; color: #888; }
 </style>
 </head>
 <body>
+<div id="topbar">
+  <div class="menu-wrap">
+    <button class="btn" id="menuBtn">☰ Меню</button>
+    <div id="menuList">
+      <a href="#top">Главная</a>
+      <a href="#about">О сервере</a>
+      <a href="#kingdoms">Лучшие королевства</a>
+    </div>
+  </div>
+  <button class="btn" id="guideBtn">📖 Гайд для новичка</button>
+  <button class="btn" id="eventBtn">🎄 НОВОГОДНИЙ ИВЕНТ</button>
+</div>
+
+<div class="modal" id="eventModal">
+  <div class="modal-box">
+    <button class="btn close-x" id="closeEvent">✕</button>
+    <h2>🎄 Новогодний ивент</h2>
+    <div class="countdown" id="countdown">
+      <div class="cd-cell"><b id="cdD">0</b><span>дней</span></div>
+      <div class="cd-cell"><b id="cdH">0</b><span>часов</span></div>
+      <div class="cd-cell"><b id="cdM">0</b><span>минут</span></div>
+      <div class="cd-cell"><b id="cdS">0</b><span>секунд</span></div>
+    </div>
+    <p id="cdText">До Нового года осталось совсем немного. Подробности ивента скоро!</p>
+  </div>
+</div>
 
 <button class="btn" id="musicBtn">♪ Музыка: выкл</button>
 <div id="musicHint">Нажми куда угодно, чтобы включить музыку</div>
 
-<div class="hero">
+<div class="hero" id="top">
   <div class="content">
     <h1 class="title" id="title">govnocraftik</h1>
     <div class="ip-box">
       <div class="ip">govnocraftik.duckdns.org</div>
+      <div class="version">Версия: 1.21.1</div>
       <button class="btn" id="copyBtn">Скопировать IP</button>
     </div>
 
-    <div class="boards">
+    <div class="boards" id="boards">
       <div class="board">
         <h3>🏆 Лучшие игроки года</h3>
         <div class="rank-row first"><span class="place">🥇</span><span class="name">KoNiTaRo</span><span class="val">4 часа</span></div>
@@ -349,6 +542,24 @@
     </div>
   </div>
 </section>
+
+<div id="guide">
+  <button class="btn" id="guideBack">← Назад</button>
+  <div class="guide-inner">
+    <h2 class="guide-title">📖 Гайд для новичка</h2>
+    <p class="guide-sub">Основные команды сервера.<br>Нажми на команду — она скопируется, и её останется вставить в чат игры.</p>
+    <div class="cmd-grid">
+      <button class="cmd" style="--i:0" data-cmd="/sit"><span class="cmd-name">/sit</span><span class="cmd-desc">Сесть на пол или на любой блок</span><span class="cmd-hint">нажми, чтобы скопировать</span></button>
+      <button class="cmd" style="--i:1" data-cmd="/addbase"><span class="cmd-name">/addbase</span><span class="cmd-desc">Создать свою базу</span><span class="cmd-hint">нажми, чтобы скопировать</span></button>
+      <button class="cmd" style="--i:2" data-cmd="/tpbase"><span class="cmd-name">/tpbase</span><span class="cmd-desc">Телепортироваться на свою базу</span><span class="cmd-hint">нажми, чтобы скопировать</span></button>
+      <button class="cmd" style="--i:3" data-cmd="/spawn"><span class="cmd-name">/spawn</span><span class="cmd-desc">Телепорт на спавн</span><span class="cmd-hint">нажми, чтобы скопировать</span></button>
+      <button class="cmd" style="--i:4" data-cmd="/tpa"><span class="cmd-name">/tpa</span><span class="cmd-desc">Попросить телепортировать игрока к вам</span><span class="cmd-hint">нажми, чтобы скопировать</span></button>
+      <button class="cmd" style="--i:5" data-cmd="/delbase"><span class="cmd-name">/delbase</span><span class="cmd-desc">Удалить свою базу</span><span class="cmd-hint">нажми, чтобы скопировать</span></button>
+      <button class="cmd" style="--i:6" data-cmd="/msg"><span class="cmd-name">/msg</span><span class="cmd-desc">Написать личное сообщение игроку</span><span class="cmd-hint">нажми, чтобы скопировать</span></button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
 
 <canvas id="snow"></canvas>
 
@@ -402,10 +613,10 @@
   });
 
   // ---------- Музыка (генерируется прямо в браузере) ----------
-  // Чтобы поставить свой трек: положи music.mp3 рядом с index.html
-  // и замени USE_FILE на true.
-  const USE_FILE = false;
-  const FILE_URL = 'music.mp3';
+  // Основная музыка сайта — файл cadillac.mp3 (лежит рядом с index.html).
+  // Если поставить USE_FILE = false, будет играть встроенная пиксельная мелодия.
+  const USE_FILE = true;
+  const FILE_URL = 'cadillac.mp3';
 
   const musicBtn = document.getElementById('musicBtn');
   const hint = document.getElementById('musicHint');
@@ -437,7 +648,7 @@
   function startMusic() {
     if (USE_FILE) {
       if (!audioEl) { audioEl = new Audio(FILE_URL); audioEl.loop = true; audioEl.volume = 0.5; }
-      audioEl.play();
+      audioEl.play().catch(() => {});
     } else {
       if (!ctx) {
         ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -522,6 +733,148 @@
   }
   snowLoop();
 
+  // ---------- Меню ----------
+  const menuBtn = document.getElementById('menuBtn');
+  const menuList = document.getElementById('menuList');
+  menuBtn.addEventListener('click', e => { e.stopPropagation(); menuList.classList.toggle('open'); });
+  menuList.addEventListener('click', () => menuList.classList.remove('open'));
+  document.addEventListener('click', e => { if (!e.target.closest('.menu-wrap')) menuList.classList.remove('open'); });
+
+  // ---------- Новогодний ивент ----------
+  const eventModal = document.getElementById('eventModal');
+  document.getElementById('eventBtn').addEventListener('click', () => eventModal.classList.add('open'));
+  document.getElementById('closeEvent').addEventListener('click', () => eventModal.classList.remove('open'));
+  eventModal.addEventListener('click', e => { if (e.target === eventModal) eventModal.classList.remove('open'); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') { eventModal.classList.remove('open'); menuList.classList.remove('open'); } });
+
+  const target = new Date(new Date().getFullYear() + 1, 0, 1).getTime();
+  function tickCountdown() {
+    let diff = target - Date.now();
+    if (diff < 0) {
+      document.getElementById('cdText').textContent = 'С Новым годом! 🎉';
+      diff = 0;
+    }
+    const d = Math.floor(diff / 864e5), h = Math.floor(diff % 864e5 / 36e5),
+          m = Math.floor(diff % 36e5 / 6e4), sec = Math.floor(diff % 6e4 / 1e3);
+    document.getElementById('cdD').textContent = d;
+    document.getElementById('cdH').textContent = String(h).padStart(2, '0');
+    document.getElementById('cdM').textContent = String(m).padStart(2, '0');
+    document.getElementById('cdS').textContent = String(sec).padStart(2, '0');
+  }
+  tickCountdown(); setInterval(tickCountdown, 1000);
+  // ---------- Гайд для новичка ----------
+  const guide = document.getElementById('guide');
+  const toast = document.getElementById('toast');
+  let guideOpen = false, closing = false, fallAnims = [], toastTimer, openTimer;
+
+  function fallTargets() {
+    return [...document.querySelectorAll(
+      '.title span, .ip, .version, #copyBtn, .board, .scroll-hint, #topbar .btn, section.block h2, section.block .panel, .card, #footer > *'
+    )];
+  }
+  function openGuide() {
+    if (guideOpen) return;
+    guideOpen = true;
+    menuList.classList.remove('open');
+    eventModal.classList.remove('open');
+    window.scrollTo(0, 0);
+    document.body.classList.add('guide-mode');
+    fallAnims = fallTargets().map(el => {
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      return el.animate([
+        { transform: 'translate(0,0) rotate(0deg)' },
+        { transform: 'translate(' + (dir * Math.random() * 70) + 'px,' + (innerHeight + 450) + 'px) rotate(' + (dir * (20 + Math.random() * 80)) + 'deg)' }
+      ], { duration: 700 + Math.random() * 600, delay: Math.random() * 400, easing: 'cubic-bezier(.55,0,1,.45)', fill: 'forwards' });
+    });
+    openTimer = setTimeout(() => { if (guideOpen) guide.classList.add('open'); }, 1400);
+  }
+  function fallDown(els) {
+    return els.map(el => {
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      return el.animate([
+        { transform: 'translate(0,0) rotate(0deg)' },
+        { transform: 'translate(' + (dir * Math.random() * 70) + 'px,' + (innerHeight + 450) + 'px) rotate(' + (dir * (20 + Math.random() * 80)) + 'deg)' }
+      ], { duration: 700 + Math.random() * 600, delay: Math.random() * 400, easing: 'cubic-bezier(.55,0,1,.45)', fill: 'forwards' });
+    });
+  }
+  function closeGuide() {
+    if (!guideOpen || closing) return;
+    closing = true;
+    clearTimeout(openTimer);
+    const wasOpen = guide.classList.contains('open');
+    let guideAnims = [];
+    if (wasOpen) {
+      // гайд падает вниз
+      guide.classList.add('leaving');
+      guideAnims = fallDown([...guide.querySelectorAll('.guide-title, .guide-sub, #guideBack, .cmd')]);
+    }
+    // главная страница падает обратно сверху
+    setTimeout(() => {
+      fallAnims.forEach(a => a.cancel());
+      fallAnims = [];
+      const back = fallTargets().map(el => {
+        const dir = Math.random() < 0.5 ? -1 : 1;
+        return el.animate([
+          { transform: 'translate(' + (dir * Math.random() * 60) + 'px,' + (-(innerHeight + 300)) + 'px) rotate(' + (dir * (20 + Math.random() * 60)) + 'deg)' },
+          { transform: 'translate(0,0) rotate(0deg)' }
+        ], { duration: 900 + Math.random() * 500, delay: Math.random() * 450, easing: 'cubic-bezier(.3,1.35,.5,1)', fill: 'backwards' });
+      });
+      Promise.all(back.map(a => a.finished.catch(() => {}))).then(() => {
+        back.forEach(a => a.cancel());
+        document.body.classList.remove('guide-mode');
+        guideOpen = false;
+        closing = false;
+      });
+    }, wasOpen ? 900 : 0);
+    setTimeout(() => {
+      guide.classList.remove('open', 'leaving');
+      guideAnims.forEach(a => a.cancel());
+    }, wasOpen ? 1800 : 0);
+  }
+  document.getElementById('guideBtn').addEventListener('click', openGuide);
+  document.getElementById('guideBack').addEventListener('click', closeGuide);
+  addEventListener('keydown', e => { if (e.key === 'Escape') closeGuide(); });
+
+  async function copyText(t) {
+    try { await navigator.clipboard.writeText(t); return true; }
+    catch (e) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = t; ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand('copy'); ta.remove(); return ok;
+      } catch (_) { return false; }
+    }
+  }
+  function burst(x, y) {
+    const cols = ['#7fd44a', '#ffffaa', '#9fd0ff', '#fff'];
+    for (let i = 0; i < 16; i++) {
+      const d = document.createElement('div');
+      const sz = 5 + Math.random() * 6;
+      d.style.cssText = 'position:fixed;z-index:40;pointer-events:none;left:' + x + 'px;top:' + y + 'px;width:' + sz + 'px;height:' + sz + 'px;background:' + cols[i % cols.length];
+      document.body.appendChild(d);
+      const ang = Math.random() * Math.PI * 2, dist = 40 + Math.random() * 80;
+      d.animate([
+        { transform: 'translate(0,0)', opacity: 1 },
+        { transform: 'translate(' + Math.cos(ang) * dist + 'px,' + (Math.sin(ang) * dist + 30) + 'px)', opacity: 0 }
+      ], { duration: 600 + Math.random() * 400, easing: 'ease-out' }).onfinish = () => d.remove();
+    }
+  }
+  document.querySelectorAll('.cmd').forEach(btn => {
+    btn.addEventListener('click', async e => {
+      const cmd = btn.dataset.cmd;
+      const ok = await copyText(cmd);
+      const hint = btn.querySelector('.cmd-hint');
+      btn.classList.remove('copied'); void btn.offsetWidth; btn.classList.add('copied');
+      hint.textContent = ok ? 'скопировано!' : 'не удалось скопировать';
+      burst(e.clientX, e.clientY);
+      toast.textContent = ok ? 'Скопировано: ' + cmd : 'Не удалось скопировать ' + cmd;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+      setTimeout(() => { btn.classList.remove('copied'); hint.textContent = 'нажми, чтобы скопировать'; }, 1800);
+    });
+  });
 </script>
 </body>
 </html>
