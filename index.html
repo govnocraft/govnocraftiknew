@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>govnocraftik</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%2355a630'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Press Start 2P', monospace;
+    color: #fff;
+    background-color: #5b3c22;
+    background-image: repeating-conic-gradient(#5b3c22 0% 25%, #4d321c 0% 50%);
+    background-size: 64px 64px;
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.65) 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .particle {
+    position: fixed;
+    width: 8px; height: 8px;
+    background: #7fd44a;
+    opacity: 0;
+    animation: float 8s linear infinite;
+    z-index: 0;
+  }
+  @keyframes float {
+    0%   { transform: translateY(0) scale(1); opacity: 0; }
+    10%  { opacity: 0.7; }
+    90%  { opacity: 0.7; }
+    100% { transform: translateY(-110vh) scale(0.6); opacity: 0; }
+  }
+
+  /* ===== Главный экран ===== */
+  .hero {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translateY(-40px);
+    padding: 0 16px;
+  }
+  .title {
+    font-size: clamp(28px, 6vw, 56px);
+    text-shadow: 4px 4px 0 #3f3f3f;
+    letter-spacing: 2px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 40px;
+  }
+  .title span {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(-60px) scale(0.5);
+    animation: dropIn 0.9s cubic-bezier(.3,1.35,.5,1) forwards;
+  }
+  @keyframes dropIn { 0% { opacity: 1; transform: translateY(-110vh) rotate(-25deg); } 100% { opacity: 1; transform: translateY(0) rotate(0); } }
+
+  .ip-box {
+    opacity: 0;
+    transform: scale(0.8);
+    animation: fallIn 1s cubic-bezier(.3,1.35,.5,1) 1.4s forwards;
+    display: flex; flex-direction: column; align-items: center; gap: 18px;
+  }
+  @keyframes fadeScale { to { opacity: 1; transform: scale(1); } }
+
+  .ip {
+    background: rgba(0,0,0,0.55);
+    border: 4px solid #1e1e1e;
+    box-shadow: inset 0 0 0 2px #555;
+    padding: 14px 22px;
+    font-size: clamp(10px, 2vw, 16px);
+    color: #ffffaa;
+    user-select: all;
+    text-align: center;
+  }
+  .btn {
+    font-family: inherit;
+    font-size: 12px;
+    color: #fff;
+    background: #5e9e33;
+    border: 4px solid #1e1e1e;
+    border-bottom-color: #2e4d19;
+    border-right-color: #2e4d19;
+    padding: 14px 22px;
+    cursor: pointer;
+    box-shadow: inset 0 -4px 0 #3d6b20;
+    transition: transform 0.1s, background 0.1s;
+  }
+  .btn:hover { background: #6fb83f; }
+  .btn:active { transform: translateY(3px); }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    text-align: center;
+    color: #e6e6e6;
+    text-shadow: 2px 2px 0 #3f3f3f;
+    opacity: 0;
+    animation: fadeIn 1s ease-out 4.4s forwards, bounce 1.4s ease-in-out 5.4s infinite;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .scroll-hint div { font-size: 22px; margin-top: 8px; }
+  @keyframes fadeIn { to { opacity: 1; } }
+  @keyframes bounce {
+    0%,100% { transform: translate(-50%, 0); }
+    50%     { transform: translate(-50%, 10px); }
+  }
+
+  /* ===== Секции ===== */
+  section.block {
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 90px 20px;
+  }
+  h2 {
+    font-size: clamp(16px, 3.5vw, 28px);
+    text-align: center;
+    text-shadow: 3px 3px 0 #3f3f3f;
+    margin-bottom: 36px;
+    color: #ffffaa;
+  }
+  .panel {
+    background: rgba(0,0,0,0.6);
+    border: 4px solid #1e1e1e;
+    box-shadow: inset 0 0 0 2px #555;
+    padding: 30px 26px;
+    font-size: clamp(10px, 1.8vw, 14px);
+    line-height: 2.2;
+    text-align: center;
+  }
+  .panel b { color: #7fd44a; }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
+  }
+  .card {
+    background: rgba(0,0,0,0.6);
+    border: 4px solid #1e1e1e;
+    box-shadow: inset 0 0 0 2px #555;
+    padding: 34px 20px;
+    text-align: center;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .card:hover { transform: translateY(-6px); box-shadow: inset 0 0 0 2px #7fd44a; }
+  .card .medal { font-size: 34px; margin-bottom: 18px; }
+  .card h3 { font-size: 14px; line-height: 1.6; text-shadow: 2px 2px 0 #3f3f3f; }
+
+  /* Появление при прокрутке */
+  .reveal { opacity: 0; transform: translateY(-160px) rotate(-4deg); transition: opacity 0.4s ease, transform 0.9s cubic-bezier(.3,1.45,.5,1); }
+  .reveal.show { opacity: 1; transform: none; }
+
+  footer {
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 30px 10px 40px;
+    font-size: 9px;
+    color: #cfcfcf;
+    text-shadow: 2px 2px 0 #3f3f3f;
+  }
+
+  /* ===== Кнопка музыки ===== */
+  #musicBtn {
+    position: fixed;
+    top: 14px; right: 14px;
+    z-index: 10;
+    font-size: 10px;
+    padding: 12px 14px;
+  }
+  #musicHint {
+    position: fixed;
+    top: 66px; right: 14px;
+    z-index: 10;
+    font-size: 8px;
+    background: rgba(0,0,0,0.7);
+    border: 3px solid #1e1e1e;
+    padding: 8px 10px;
+    color: #ffffaa;
+    animation: fadeIn 0.6s ease-out 1s forwards;
+    opacity: 0;
+  }
+
+  /* ===== Пасхалка: чёрная тема ===== */
+  body, .title, .ip, .btn, .panel, .card, h2, footer, .scroll-hint { transition: background-color 1.2s, color 1.2s, border-color 1.2s, text-shadow 1.2s, box-shadow 1.2s; }
+  body.dark {
+    background-color: #000;
+    background-image: repeating-conic-gradient(#050505 0% 25%, #0b0b0b 0% 50%);
+    color: #bdbdbd;
+  }
+  body.dark::after { background: radial-gradient(ellipse at center, transparent 20%, #000 100%); }
+  body.dark .particle { background: #5a0000 !important; }
+  body.dark .title { color: #d9d9d9; text-shadow: 4px 4px 0 #000; }
+  body.dark h2 { color: #8a8a8a; text-shadow: 3px 3px 0 #000; }
+  body.dark .ip { color: #9a9a9a; background: #000; border-color: #222; box-shadow: inset 0 0 0 2px #1a1a1a; }
+  body.dark .btn { background: #111; color: #9a9a9a; border-color: #000; box-shadow: inset 0 -4px 0 #000; }
+  body.dark .btn:hover { background: #1b1b1b; }
+  body.dark .panel, body.dark .card { background: #000; border-color: #1a1a1a; box-shadow: inset 0 0 0 2px #111; }
+  body.dark .panel b { color: #8b0000; }
+  body.dark .card:hover { box-shadow: inset 0 0 0 2px #8b0000; }
+  body.dark #musicHint { background: #000; color: #777; border-color: #111; }
+  body.dark footer { color: #8a8a8a; }
+
+  /* ===== Зимний вайб ===== */
+  body:not(.dark)::before {
+    content: "";
+    position: fixed; inset: 0;
+    background: linear-gradient(to bottom, rgba(120,170,255,0.18), rgba(200,230,255,0.05));
+    pointer-events: none; z-index: 0;
+  }
+  #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+
+  /* Снежные шапки на кнопках, блоках и карточках */
+  .btn, .ip, .card, .panel { position: relative; }
+  .btn::before, .ip::before, .card::before, .panel::before {
+    content: "";
+    position: absolute;
+    left: -4px; right: -4px; top: -12px;
+    height: 12px;
+    background: #fff;
+    clip-path: polygon(0 100%, 0 55%, 6% 40%, 12% 60%, 20% 25%, 30% 55%, 38% 35%, 48% 60%, 58% 20%, 68% 55%, 76% 38%, 86% 60%, 94% 35%, 100% 55%, 100% 100%);
+    transform-origin: bottom;
+    transform: scaleY(0);
+    animation: snowCap 2.5s ease-out 4s forwards;
+    pointer-events: none;
+  }
+  .btn::before { top: -10px; height: 10px; }
+  @keyframes snowCap { to { transform: scaleY(1); } }
+  #musicBtn::before { display: none; }
+  body.dark .btn::before, body.dark .ip::before, body.dark .card::before, body.dark .panel::before { background: #8a8a8a; }
+
+  .rank-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    background: rgba(0,0,0,0.45);
+    border: 3px solid #0d141f;
+    padding: 14px 16px; margin-bottom: 10px;
+    font-size: clamp(9px, 1.8vw, 12px); line-height: 1.8;
+  }
+  .rank-row .place { font-size: 18px; }
+  .rank-row .name { flex: 1; color: #fff; }
+  .rank-row .val { color: #ffffaa; text-align: right; }
+  .rank-row.first { border-color: #c9a227; }
+  /* ===== Падение и лидерборды ===== */
+  @keyframes fallIn { 0% { opacity: 1; transform: translateY(-110vh) rotate(8deg); } 100% { opacity: 1; transform: none; } }
+
+  /* ===== Лидерборды на главном экране ===== */
+  .hero { padding: 50px 0 120px; }
+  .boards {
+    margin-top: 44px;
+    width: min(880px, 94vw);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+  }
+  .board {
+    background: rgba(0,0,0,0.6);
+    border: 4px solid #1e1e1e;
+    box-shadow: inset 0 0 0 2px #555;
+    padding: 18px 14px 8px;
+    opacity: 0;
+    animation: fallIn 1s cubic-bezier(.3,1.35,.5,1) forwards;
+  }
+  .board:nth-child(1) { animation-delay: 2.3s; }
+  .board:nth-child(2) { animation-delay: 2.8s; }
+  .board h3 { font-size: clamp(9px, 1.8vw, 12px); color: #ffffaa; text-align: center; margin-bottom: 14px; line-height: 1.8; }
+  .board .rank-row { padding: 10px 12px; font-size: clamp(8px, 1.5vw, 10px); }
+  .board .rank-row .place { font-size: 15px; }
+  body.dark .board { background: #000; border-color: #1a1a1a; box-shadow: inset 0 0 0 2px #111; }
+  body.dark .board h3 { color: #8a8a8a; }
+  @media (max-width: 700px) { .boards { grid-template-columns: 1fr; } }
+
+  /* ===== Верхняя панель ===== */
+  #topbar {
+    position: fixed; top: 14px; left: 14px; z-index: 10;
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-start;
+    opacity: 0;
+    animation: fallIn 0.9s cubic-bezier(.3,1.35,.5,1) 1s forwards;
+  }
+  #topbar .btn { font-size: 10px; padding: 12px 14px; }
+  #eventBtn { background: #c62828; box-shadow: inset 0 -4px 0 #8e1b1b; border-bottom-color: #5c1111; border-right-color: #5c1111; }
+  #eventBtn:hover { background: #e03a3a; }
+  .menu-wrap { position: relative; }
+  #menuList {
+    position: absolute; top: calc(100% + 8px); left: 0;
+    min-width: 220px;
+    background: rgba(0,0,0,0.88);
+    border: 4px solid #1e1e1e;
+    box-shadow: inset 0 0 0 2px #555;
+    display: none; flex-direction: column;
+  }
+  #menuList.open { display: flex; }
+  #menuList a {
+    color: #fff; text-decoration: none;
+    font-size: 10px; line-height: 1.6;
+    padding: 14px 16px;
+    border-bottom: 2px solid #222;
+  }
+  #menuList a:last-child { border-bottom: none; }
+  #menuList a:hover { background: #5e9e33; }
+  body.dark #menuList { background: #000; border-color: #1a1a1a; box-shadow: inset 0 0 0 2px #111; }
+  body.dark #eventBtn { background: #300; box-shadow: inset 0 -4px 0 #000; color: #c00; }
+  @media (max-width: 700px) {
+    #musicBtn { top: auto; bottom: 14px; }
+    #musicHint { top: auto; bottom: 66px; }
+    #topbar .btn { font-size: 8px; padding: 10px 10px; }
+  }
+
+  /* ===== Окно ивента ===== */
+  .modal {
+    position: fixed; inset: 0; z-index: 20;
+    background: rgba(0,0,0,0.78);
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.35s;
+  }
+  .modal.open { opacity: 1; pointer-events: auto; }
+  .modal-box {
+    position: relative;
+    width: min(620px, 100%);
+    max-height: 88vh; overflow-y: auto;
+    background: #1f2a3a;
+    border: 4px solid #0d141f;
+    box-shadow: inset 0 0 0 2px #4a6a94;
+    padding: 34px 20px 30px;
+    text-align: center;
+    transform: scale(0.85) translateY(30px);
+    transition: transform 0.35s cubic-bezier(.2,1.3,.4,1);
+  }
+  .modal.open .modal-box { transform: none; }
+  .modal-box h2 { margin-bottom: 22px; color: #ffffaa; }
+  .modal-box p { font-size: clamp(9px, 1.8vw, 12px); line-height: 2.1; color: #dbe9ff; margin-top: 22px; }
+  .close-x { position: absolute; top: 10px; right: 10px; padding: 8px 12px !important; font-size: 12px !important; }
+  .close-x::before { display: none; }
+  .countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .cd-cell { background: rgba(0,0,0,0.5); border: 3px solid #0d141f; padding: 14px 4px; }
+  .cd-cell b { display: block; font-size: clamp(16px, 4.5vw, 28px); color: #fff; margin-bottom: 10px; text-shadow: 3px 3px 0 #000; }
+  .cd-cell span { font-size: clamp(7px, 1.5vw, 9px); color: #9fd0ff; }
+  body.dark .modal-box { background: #000; border-color: #1a1a1a; box-shadow: inset 0 0 0 2px #111; }
+  body.dark .modal-box p, body.dark .cd-cell span { color: #777; }
+  .version {
+    font-size: clamp(9px, 1.8vw, 12px);
+    color: #cfe8ff;
+    text-shadow: 2px 2px 0 #3f3f3f;
+    margin-top: -6px;
+  }
+  body.dark .version { color: #777; text-shadow: 2px 2px 0 #000; }
+
+  /* ===== Гайд для новичка ===== */
+  #guideBtn { background: #8e44ad; box-shadow: inset 0 -4px 0 #5e2d73; border-bottom-color: #3f1d4d; border-right-color: #3f1d4d; }
+  #guideBtn:hover { background: #a55bc4; }
+  body.guide-mode { overflow: hidden; }
+  body.guide-mode #topbar { pointer-events: none; }
+  #guide.leaving { background: rgba(8,14,28,0); pointer-events: none; }
+
+  #guide {
+    position: fixed; inset: 0; z-index: 4;
+    overflow-y: auto;
+    padding: 90px 16px 70px;
+    background: rgba(8,14,28,0);
+    pointer-events: none;
+    transition: background 0.7s;
+  }
+  #guide.open { pointer-events: auto; background: rgba(8,14,28,0.82); }
+  .guide-inner { max-width: 920px; margin: 0 auto; text-align: center; }
+
+  .guide-title, .guide-sub, #guideBack { opacity: 0; }
+  .guide-title {
+    font-size: clamp(18px, 4.2vw, 36px);
+    color: #ffffaa;
+    text-shadow: 4px 4px 0 #3f3f3f;
+    margin-bottom: 18px; line-height: 1.5;
+  }
+  .guide-sub { font-size: clamp(9px, 1.8vw, 12px); color: #cfe8ff; line-height: 2; text-shadow: 2px 2px 0 #000; }
+  #guideBack { position: fixed; top: 14px; left: 14px; z-index: 11; pointer-events: none; font-size: 10px; padding: 12px 14px; }
+  #guide.open .guide-title { animation: fallIn 0.9s cubic-bezier(.3,1.35,.5,1) 0.1s forwards; }
+  #guide.open .guide-sub   { animation: fallIn 0.9s cubic-bezier(.3,1.35,.5,1) 0.3s forwards; }
+  #guide.open #guideBack   { animation: fallIn 0.9s cubic-bezier(.3,1.35,.5,1) 0.2s forwards; pointer-events: auto; }
+
+  .cmd-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    margin-top: 36px;
+  }
+  .cmd {
+    position: relative;
+    font-family: inherit; color: #fff; text-align: left; cursor: pointer;
+    background: rgba(0,0,0,0.7);
+    border: 4px solid #1e1e1e;
+    box-shadow: inset 0 0 0 2px #4a6a94;
+    padding: 22px 18px 18px;
+    display: flex; flex-direction: column; gap: 14px;
+    opacity: 0;
+    transition: border-color 0.2s, box-shadow 0.2s, translate 0.15s, background 0.2s;
+  }
+  #guide.open .cmd {
+    animation: fallIn 0.9s cubic-bezier(.3,1.35,.5,1) forwards;
+    animation-delay: calc(0.55s + var(--i) * 0.13s);
+  }
+  .cmd:hover { translate: 0 -6px; border-color: #7fd44a; box-shadow: inset 0 0 0 2px #7fd44a, 0 10px 0 rgba(0,0,0,0.35); background: rgba(14,26,14,0.8); }
+  .cmd:active { translate: 0 2px; }
+  .cmd-name { font-size: clamp(15px, 3vw, 20px); color: #7fd44a; text-shadow: 3px 3px 0 #000; }
+  .cmd-desc { font-size: 10px; line-height: 1.9; color: #e8f1ff; }
+  .cmd-hint { font-size: 8px; color: #9fd0ff; display: flex; align-items: center; gap: 8px; }
+  .cmd-hint::before { content: "❐"; font-size: 12px; }
+  .cmd.copied { border-color: #7fd44a; animation: copyPop 0.45s ease-out; }
+  .cmd.copied .cmd-hint { color: #7fd44a; }
+  .cmd.copied .cmd-hint::before { content: "✔"; }
+  @keyframes copyPop { 0% { scale: 1; } 40% { scale: 1.07; } 100% { scale: 1; } }
+
+  /* снежные шапки на карточках команд */
+  .cmd::before {
+    content: ""; position: absolute; left: -4px; right: -4px; top: -12px; height: 12px; background: #fff;
+    clip-path: polygon(0 100%, 0 55%, 6% 40%, 12% 60%, 20% 25%, 30% 55%, 38% 35%, 48% 60%, 58% 20%, 68% 55%, 76% 38%, 86% 60%, 94% 35%, 100% 55%, 100% 100%);
+    transform-origin: bottom; transform: scaleY(0); pointer-events: none;
+  }
+  #guide.open .cmd::before { animation: snowCap 1.6s ease-out forwards; animation-delay: calc(1.5s + var(--i) * 0.13s); }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 28px; z-index: 30;
+    transform: translate(-50%, 140px);
+    background: #000; color: #7fd44a;
+    border: 4px solid #1e1e1e; box-shadow: inset 0 0 0 2px #3d6b20;
+    padding: 14px 20px; font-size: 10px; line-height: 1.8; text-align: center;
+    transition: transform 0.35s cubic-bezier(.3,1.5,.5,1);
+    pointer-events: none;
+  }
+  #toast.show { transform: translate(-50%, 0); }
+
+  body.dark .cmd { background: #000; border-color: #1a1a1a; box-shadow: inset 0 0 0 2px #111; }
+  body.dark .cmd-name { color: #c00; }
+  body.dark .cmd-desc { color: #888; }
+  body.dark .cmd-hint { color: #666; }
+  body.dark #guide.open { background: rgba(0,0,0,0.9); }
+  body.dark #guideBtn { background: #111; box-shadow: inset 0 -4px 0 #000; color: #888; }
+  /* ===== Телефоны: верхняя панель не перекрывает контент ===== */
+  @media (max-width: 700px) {
+    #topbar { position: absolute; top: 10px; left: 10px; right: 10px; gap: 8px; }
+    #topbar .btn { font-size: 8px; padding: 10px 9px; }
+    body .hero { padding-top: 150px; }
+    body .content { transform: none; }
+    body .title { margin-bottom: 28px; }
+  }
+  /* ===== Главный блок строго по центру экрана ===== */
+  body .hero { padding: 0; }
+  body .content { transform: none; }
+  .boards { margin-top: 0; }
+  .board { opacity: 1; animation: none; }
+  #results { padding-top: 40px; }
+  @media (max-width: 700px) {
+    body .hero { padding: 90px 0; }
+  }
+</style>
+</head>
+<body class="dark">
+<div id="topbar">
+  <div class="menu-wrap">
+    <button class="btn" id="menuBtn">☰ Меню</button>
+    <div id="menuList">
+      <a href="#top">Главная</a>
+      <a href="#results">Итоги года</a>
+      <a href="#about">О сервере</a>
+      <a href="#kingdoms">Лучшие королевства</a>
+    </div>
+  </div>
+  <button class="btn" id="guideBtn">📖 Гайд для новичка</button>
+  <button class="btn" id="eventBtn">🎄 НОВОГОДНИЙ ИВЕНТ</button>
+</div>
+
+<div class="modal" id="eventModal">
+  <div class="modal-box">
+    <button class="btn close-x" id="closeEvent">✕</button>
+    <h2>🎄 Новогодний ивент</h2>
+    <div class="countdown" id="countdown">
+      <div class="cd-cell"><b id="cdD">0</b><span>дней</span></div>
+      <div class="cd-cell"><b id="cdH">0</b><span>часов</span></div>
+      <div class="cd-cell"><b id="cdM">0</b><span>минут</span></div>
+      <div class="cd-cell"><b id="cdS">0</b><span>секунд</span></div>
+    </div>
+    <p id="cdText">До Нового года осталось совсем немного. Подробности ивента скоро!</p>
+  </div>
+</div>
+
+<button class="btn" id="musicBtn">♪ Музыка: выкл</button>
+<div id="musicHint">Нажми куда угодно, чтобы включить музыку</div>
+
+<div class="hero" id="top">
+  <div class="content">
+    <h1 class="title" id="title">govnocraftik</h1>
+    <div class="ip-box">
+      <div class="ip">govnocraftik.duckdns.org</div>
+      <div class="version">Версия: 1.21.1</div>
+      <button class="btn" id="copyBtn">Скопировать IP</button>
+    </div>
+  </div>
+  <a class="scroll-hint" href="#about">Листай вниз<div>▼</div></a>
+</div>
+
+<section class="block reveal" id="results">
+  <h2>Итоги года</h2>
+  <div class="boards" id="boards">
+      <div class="board">
+        <h3>🏆 Лучшие игроки года</h3>
+        <div class="rank-row first"><span class="place">🥇</span><span class="name">KoNiTaRo</span><span class="val">4 часа</span></div>
+        <div class="rank-row"><span class="place">🥈</span><span class="name">Danil</span><span class="val">2 часа</span></div>
+        <div class="rank-row"><span class="place">🥉</span><span class="name">xdrimgg65</span><span class="val">1 час</span></div>
+      </div>
+      <div class="board">
+        <h3>👑 Королевства года</h3>
+        <div class="rank-row first"><span class="place">🥇</span><span class="name">Z0mbi clan</span><span class="val">1 место</span></div>
+        <div class="rank-row"><span class="place">🥈</span><span class="name">Курина ленд</span><span class="val">2 место</span></div>
+      </div>
+    </div>
+</section>
+
+<section class="block reveal" id="about">
+  <h2>О сервере</h2>
+  <div class="panel">
+    Здесь ты можешь <b>создать своё собственное королевство</b>
+    или <b>вступить в уже существующее</b>.<br>
+    Строй, объединяйся с друзьями и стань частью истории govnocraftik!
+  </div>
+</section>
+
+<section class="block reveal" id="kingdoms">
+  <h2>Лучшие королевства</h2>
+  <div class="cards">
+    <div class="card">
+      <div class="medal">👑</div>
+      <h3>Курина ленд</h3>
+    </div>
+    <div class="card">
+      <div class="medal">⚔️</div>
+      <h3>Z0nbi clan</h3>
+    </div>
+  </div>
+</section>
+
+<div id="guide">
+  <button class="btn" id="guideBack">← Назад</button>
+  <div class="guide-inner">
+    <h2 class="guide-title">📖 Гайд для новичка</h2>
+    <p class="guide-sub">Основные команды сервера.<br>Нажми на команду — она скопируется, и её останется вставить в чат игры.</p>
+    <div class="cmd-grid">
+      <button class="cmd" style="--i:0" data-cmd="/sit"><span class="cmd-name">/sit</span><span class="cmd-desc">Сесть на пол или на любой блок</span><span class="cmd-hint">нажми, чтобы скопировать</span></button>
+      <button class="cmd" style="--i:1" data-cmd="/addbase"><span class="cmd-name">/addbase</span><span class="cmd-desc">Создать свою базу</span><span class="cmd-hint">нажми, чтобы скопировать</span></button>
+      <button class="cmd" style="--i:2" data-cmd="/tpbase"><span class="cmd-name">/tpbase</span><span class="cmd-desc">Телепортироваться на свою базу</span><span class="cmd-hint">нажми, чтобы скопировать</span></button>
+      <button class="cmd" style="--i:3" data-cmd="/spawn"><span class="cmd-name">/spawn</span><span class="cmd-desc">Телепорт на спавн</span><span class="cmd-hint">нажми, чтобы скопировать</span></button>
+      <button class="cmd" style="--i:4" data-cmd="/tpa"><span class="cmd-name">/tpa</span><span class="cmd-desc">Попросить телепортировать игрока к вам</span><span class="cmd-hint">нажми, чтобы скопировать</span></button>
+      <button class="cmd" style="--i:5" data-cmd="/delbase"><span class="cmd-name">/delbase</span><span class="cmd-desc">Удалить свою базу</span><span class="cmd-hint">нажми, чтобы скопировать</span></button>
+      <button class="cmd" style="--i:6" data-cmd="/msg"><span class="cmd-name">/msg</span><span class="cmd-desc">Написать личное сообщение игроку</span><span class="cmd-hint">нажми, чтобы скопировать</span></button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<canvas id="snow"></canvas>
+
+<footer id="footer">
+  <div id="footerText">govnocraftik · minecraft server</div>
+</footer>
+
+<script>
+  // ---------- Анимация заголовка ----------
+  const title = document.getElementById('title');
+  function buildTitle(text) {
+    title.textContent = '';
+    [...text].forEach((ch, i) => {
+      const s = document.createElement('span');
+      s.textContent = ch;
+      s.style.animationDelay = (0.3 + i * 0.09) + 's';
+      title.appendChild(s);
+    });
+  }
+  buildTitle('govnocraftik');
+
+  // ---------- Пиксели ----------
+  for (let i = 0; i < 25; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.top = (60 + Math.random() * 40) + 'vh';
+    p.style.animationDelay = (Math.random() * 8) + 's';
+    p.style.animationDuration = (6 + Math.random() * 6) + 's';
+    p.style.background = Math.random() > 0.5 ? '#7fd44a' : '#4a9a2a';
+    document.body.appendChild(p);
+  }
+
+  // ---------- Появление секций при прокрутке ----------
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('show'); });
+  }, { threshold: 0.2 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // ---------- Копирование IP ----------
+  const copyBtn = document.getElementById('copyBtn');
+  copyBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText('govnocraftik.duckdns.org');
+      copyBtn.textContent = 'Скопировано!';
+    } catch (e) {
+      copyBtn.textContent = 'Ошибка копирования';
+    }
+    setTimeout(() => copyBtn.textContent = 'Скопировать IP', 2000);
+  });
+
+  // ---------- Музыка (генерируется прямо в браузере) ----------
+  // Основная музыка сайта — файл music.mp3 (лежит рядом с index.html).
+  // Если поставить USE_FILE = false, будет играть встроенная пиксельная мелодия.
+  const USE_FILE = true;
+  const FILE_URL = 'music.mp3';
+
+  const musicBtn = document.getElementById('musicBtn');
+  const hint = document.getElementById('musicHint');
+  let playing = false, started = false;
+  let ctx, master, timer, step = 0, nextTime = 0, audioEl;
+
+  const melody = [0,2,4,2, 5,4,2,0, 1,3,5,3, 4,2,1,-1, 0,2,4,5, 7,5,4,2, 3,1,0,1, 2,0,-1,0];
+  const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25]; // пентатоника
+  const bass  = [130.81, 130.81, 98.00, 98.00, 110.00, 110.00, 87.31, 87.31];
+
+  function tone(freq, t, dur, type, vol) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function scheduler() {
+    const beat = 0.32;
+    while (nextTime < ctx.currentTime + 0.3) {
+      const idx = melody[step % melody.length];
+      if (idx >= 0) tone(scale[idx % scale.length], nextTime, beat * 1.6, 'square', 0.05);
+      if (step % 4 === 0) tone(bass[(step / 4 | 0) % bass.length], nextTime, beat * 3.5, 'triangle', 0.12);
+      step++; nextTime += beat;
+    }
+  }
+  function startMusic() {
+    if (USE_FILE) {
+      if (!audioEl) { audioEl = new Audio(FILE_URL); audioEl.loop = true; audioEl.volume = 0.5; }
+      audioEl.play().catch(() => {});
+    } else {
+      if (!ctx) {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        master = ctx.createGain(); master.gain.value = 0.8; master.connect(ctx.destination);
+      }
+      ctx.resume();
+      nextTime = ctx.currentTime + 0.1;
+      timer = setInterval(scheduler, 100);
+    }
+    playing = true; started = true;
+    musicBtn.textContent = '♪ Музыка: вкл';
+    hint.style.display = 'none';
+  }
+  function stopMusic() {
+    if (USE_FILE) audioEl.pause(); else clearInterval(timer);
+    playing = false;
+    musicBtn.textContent = '♪ Музыка: выкл';
+  }
+  musicBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    playing ? stopMusic() : startMusic();
+  });
+  // Браузеры запрещают автозвук, поэтому запускаем после первого клика/касания
+  // Браузеры запрещают автозвук, поэтому музыка включается после первого клика/касания
+  function firstInteract() {
+    if (!started) startMusic();
+    document.removeEventListener('pointerdown', firstInteract);
+  }
+  document.addEventListener('pointerdown', firstInteract);
+
+  // ---------- Снег ----------
+  const cv = document.getElementById('snow');
+  const cx = cv.getContext('2d');
+  let W, H, flakes = [];
+  function resizeSnow() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
+  resizeSnow(); addEventListener('resize', resizeSnow);
+  const COUNT = innerWidth < 600 ? 70 : 140;
+  for (let i = 0; i < COUNT; i++) {
+    flakes.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+      r: 2 + Math.floor(Math.random() * 4), v: 0.6 + Math.random() * 1.6,
+      a: Math.random() * Math.PI * 2, sw: 0.4 + Math.random() * 0.8 });
+  }
+  function snowLoop() {
+    cx.clearRect(0, 0, W, H);
+    cx.fillStyle = '#fff';
+    for (const f of flakes) {
+      f.y += f.v; f.a += 0.02;
+      f.x += Math.sin(f.a) * f.sw;
+      if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; }
+      cx.globalAlpha = 0.5 + f.r / 10;
+      cx.fillRect(Math.round(f.x), Math.round(f.y), f.r, f.r);
+    }
+    requestAnimationFrame(snowLoop);
+  }
+  snowLoop();
+
+  // ---------- Меню ----------
+  const menuBtn = document.getElementById('menuBtn');
+  const menuList = document.getElementById('menuList');
+  menuBtn.addEventListener('click', e => { e.stopPropagation(); menuList.classList.toggle('open'); });
+  menuList.addEventListener('click', () => menuList.classList.remove('open'));
+  document.addEventListener('click', e => { if (!e.target.closest('.menu-wrap')) menuList.classList.remove('open'); });
+
+  // ---------- Новогодний ивент ----------
+  const eventModal = document.getElementById('eventModal');
+  document.getElementById('eventBtn').addEventListener('click', () => eventModal.classList.add('open'));
+  document.getElementById('closeEvent').addEventListener('click', () => eventModal.classList.remove('open'));
+  eventModal.addEventListener('click', e => { if (e.target === eventModal) eventModal.classList.remove('open'); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') { eventModal.classList.remove('open'); menuList.classList.remove('open'); } });
+
+  const target = new Date(new Date().getFullYear() + 1, 0, 1).getTime();
+  function tickCountdown() {
+    let diff = target - Date.now();
+    if (diff < 0) {
+      document.getElementById('cdText').textContent = 'С Новым годом! 🎉';
+      diff = 0;
+    }
+    const d = Math.floor(diff / 864e5), h = Math.floor(diff % 864e5 / 36e5),
+          m = Math.floor(diff % 36e5 / 6e4), sec = Math.floor(diff % 6e4 / 1e3);
+    document.getElementById('cdD').textContent = d;
+    document.getElementById('cdH').textContent = String(h).padStart(2, '0');
+    document.getElementById('cdM').textContent = String(m).padStart(2, '0');
+    document.getElementById('cdS').textContent = String(sec).padStart(2, '0');
+  }
+  tickCountdown(); setInterval(tickCountdown, 1000);
+  // ---------- Гайд для новичка ----------
+  const guide = document.getElementById('guide');
+  const toast = document.getElementById('toast');
+  let guideOpen = false, closing = false, fallAnims = [], toastTimer, openTimer;
+
+  function fallTargets() {
+    return [...document.querySelectorAll(
+      '.title span, .ip, .version, #copyBtn, .board, .scroll-hint, #topbar .btn, section.block h2, section.block .panel, .card, #footer > *'
+    )];
+  }
+  function openGuide() {
+    if (guideOpen) return;
+    guideOpen = true;
+    menuList.classList.remove('open');
+    eventModal.classList.remove('open');
+    window.scrollTo(0, 0);
+    document.body.classList.add('guide-mode');
+    fallAnims = fallTargets().map(el => {
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      return el.animate([
+        { transform: 'translate(0,0) rotate(0deg)' },
+        { transform: 'translate(' + (dir * Math.random() * 70) + 'px,' + (innerHeight + 450) + 'px) rotate(' + (dir * (20 + Math.random() * 80)) + 'deg)' }
+      ], { duration: 700 + Math.random() * 600, delay: Math.random() * 400, easing: 'cubic-bezier(.55,0,1,.45)', fill: 'forwards' });
+    });
+    openTimer = setTimeout(() => { if (guideOpen) guide.classList.add('open'); }, 1400);
+  }
+  function fallDown(els) {
+    return els.map(el => {
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      return el.animate([
+        { transform: 'translate(0,0) rotate(0deg)' },
+        { transform: 'translate(' + (dir * Math.random() * 70) + 'px,' + (innerHeight + 450) + 'px) rotate(' + (dir * (20 + Math.random() * 80)) + 'deg)' }
+      ], { duration: 700 + Math.random() * 600, delay: Math.random() * 400, easing: 'cubic-bezier(.55,0,1,.45)', fill: 'forwards' });
+    });
+  }
+  function closeGuide() {
+    if (!guideOpen || closing) return;
+    closing = true;
+    clearTimeout(openTimer);
+    const wasOpen = guide.classList.contains('open');
+    let guideAnims = [];
+    if (wasOpen) {
+      // гайд падает вниз
+      guide.classList.add('leaving');
+      guideAnims = fallDown([...guide.querySelectorAll('.guide-title, .guide-sub, #guideBack, .cmd')]);
+    }
+    // главная страница падает обратно сверху
+    setTimeout(() => {
+      fallAnims.forEach(a => a.cancel());
+      fallAnims = [];
+      const back = fallTargets().map(el => {
+        const dir = Math.random() < 0.5 ? -1 : 1;
+        return el.animate([
+          { transform: 'translate(' + (dir * Math.random() * 60) + 'px,' + (-(innerHeight + 300)) + 'px) rotate(' + (dir * (20 + Math.random() * 60)) + 'deg)' },
+          { transform: 'translate(0,0) rotate(0deg)' }
+        ], { duration: 900 + Math.random() * 500, delay: Math.random() * 450, easing: 'cubic-bezier(.3,1.35,.5,1)', fill: 'backwards' });
+      });
+      Promise.all(back.map(a => a.finished.catch(() => {}))).then(() => {
+        back.forEach(a => a.cancel());
+        document.body.classList.remove('guide-mode');
+        guideOpen = false;
+        closing = false;
+      });
+    }, wasOpen ? 900 : 0);
+    setTimeout(() => {
+      guide.classList.remove('open', 'leaving');
+      guideAnims.forEach(a => a.cancel());
+    }, wasOpen ? 1800 : 0);
+  }
+  document.getElementById('guideBtn').addEventListener('click', openGuide);
+  document.getElementById('guideBack').addEventListener('click', closeGuide);
+  addEventListener('keydown', e => { if (e.key === 'Escape') closeGuide(); });
+
+  async function copyText(t) {
+    try { await navigator.clipboard.writeText(t); return true; }
+    catch (e) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = t; ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand('copy'); ta.remove(); return ok;
+      } catch (_) { return false; }
+    }
+  }
+  function burst(x, y) {
+    const cols = ['#7fd44a', '#ffffaa', '#9fd0ff', '#fff'];
+    for (let i = 0; i < 16; i++) {
+      const d = document.createElement('div');
+      const sz = 5 + Math.random() * 6;
+      d.style.cssText = 'position:fixed;z-index:40;pointer-events:none;left:' + x + 'px;top:' + y + 'px;width:' + sz + 'px;height:' + sz + 'px;background:' + cols[i % cols.length];
+      document.body.appendChild(d);
+      const ang = Math.random() * Math.PI * 2, dist = 40 + Math.random() * 80;
+      d.animate([
+        { transform: 'translate(0,0)', opacity: 1 },
+        { transform: 'translate(' + Math.cos(ang) * dist + 'px,' + (Math.sin(ang) * dist + 30) + 'px)', opacity: 0 }
+      ], { duration: 600 + Math.random() * 400, easing: 'ease-out' }).onfinish = () => d.remove();
+    }
+  }
+  document.querySelectorAll('.cmd').forEach(btn => {
+    btn.addEventListener('click', async e => {
+      const cmd = btn.dataset.cmd;
+      const ok = await copyText(cmd);
+      const hint = btn.querySelector('.cmd-hint');
+      btn.classList.remove('copied'); void btn.offsetWidth; btn.classList.add('copied');
+      hint.textContent = ok ? 'скопировано!' : 'не удалось скопировать';
+      burst(e.clientX, e.clientY);
+      toast.textContent = ok ? 'Скопировано: ' + cmd : 'Не удалось скопировать ' + cmd;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+      setTimeout(() => { btn.classList.remove('copied'); hint.textContent = 'нажми, чтобы скопировать'; }, 1800);
+    });
+  });
+</script>
+</body>
+</html>
